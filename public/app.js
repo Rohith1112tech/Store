@@ -2,7 +2,7 @@
 // DEPLOYMENT CONFIGURATION (Netlify + Render)
 // ====================================================
 // Set your Render backend URL here once deployed.
-const REMOTE_BACKEND_URL = "https://stockwise-backend.onrender.com";
+const REMOTE_BACKEND_URL = "https://stockwise-backend-rq9e.onrender.com";
 
 const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? ''
