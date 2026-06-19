@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockWise Pro - School Inventory Management System</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 1. LOGIN SCREEN OVERLAY -->
+  <div id="login-overlay" class="login-overlay active">
+    <div class="login-card glassmorphism">
+      <div class="login-header">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="login-logo-icon"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <h2>StockWise Pro</h2>
+        <p>School Inventory Management System</p>
+      </div>
+      
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div id="login-error" class="login-error-alert hidden"></div>
+        
+        <div class="form-group">
+          <label for="login-email">School Email</label>
+          <input type="email" id="login-email" required placeholder="name@school.com">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-wrapper" style="position: relative;">
+            <input type="password" id="login-password" required placeholder="••••••••" style="padding-right: 40px; width: 100%;">
+            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('login-password', this)" title="Toggle password visibility">
+              <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Log In</button>
+        <div style="margin-top: 14px; text-align: right;">
+          <a href="#" onclick="showForgotForm(event)" style="color: var(--color-primary); text-decoration: none; font-size: 13px;">Forgot Password?</a>
+        </div>
+      </form>
+
+      <!-- FIRST LOGIN PASSWORD RESET FORM -->
+      <form id="first-login-reset-form" class="hidden" onsubmit="handleFirstLoginReset(event)">
+        <div id="first-login-reset-error" class="login-error-alert hidden"></div>
+        <div style="margin-bottom: 20px; text-align: left; font-size: 13px; color: var(--text-secondary);">
+          🔑 <strong>First-Time Login Secure Setup:</strong><br>Please change your default password to proceed.
+        </div>
+        <div class="form-group">
+          <label for="reset-new-password">New Password *</label>
+          <div class="password-wrapper" style="position: relative;">
+            <input type="password" id="reset-new-password" required placeholder="Min 6 characters" style="padding-right: 40px; width: 100%;">
+            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('reset-new-password', this)" title="Toggle password visibility">
+              <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reset-confirm-password">Confirm New Password *</label>
+          <div class="password-wrapper" style="position: relative;">
+            <input type="password" id="reset-confirm-password" required placeholder="Repeat new password" style="padding-right: 40px; width: 100%;">
+            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('reset-confirm-password', this)" title="Toggle password visibility">
+              <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Set New Password & Log In</button>
+      </form>
+
+      <!-- FORGOT PASSWORD FORM -->
+      <form id="forgot-password-form" class="hidden" onsubmit="handleForgotPasswordReset(event)">
+        <div id="forgot-password-error" class="login-error-alert hidden"></div>
+        <div style="margin-bottom: 20px; text-align: left; font-size: 13px; color: var(--text-secondary);">
+          🔒 <strong>Reset Password:</strong><br>Enter your school email and the 5-digit unique code provided by the Admin.
+        </div>
+        <div class="form-group">
+          <label for="forgot-email">School Email *</label>
+          <input type="email" id="forgot-email" required placeholder="name@school.com">
+        </div>
+        <div class="form-group">
+          <label for="forgot-code">5-Digit Unique Code *</label>
+          <input type="text" id="forgot-code" required placeholder="e.g. 12345" maxlength="5" pattern="\d{5}">
+        </div>
+        <div class="form-group">
+          <label for="forgot-new-password">New Password *</label>
+          <div class="password-wrapper" style="position: relative;">
+            <input type="password" id="forgot-new-password" required placeholder="Min 6 characters" style="padding-right: 40px; width: 100%;">
+            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('forgot-new-password', this)" title="Toggle password visibility">
+              <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Reset Password</button>
+        <div style="margin-top: 14px; text-align: center;">
+          <a href="#" onclick="showLoginForm(event)" style="color: var(--color-primary); text-decoration: none; font-size: 13px;">Back to Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APPLICATION CONTENT -->
+  <div id="app-wrapper" class="app-container hidden">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <span class="logo-text">StockWise Pro</span>
+      </div>
+
+      <!-- User Profile Widget in Sidebar -->
+      <div class="sidebar-user-panel">
+        <div class="user-avatar" id="nav-user-avatar">AD</div>
+        <div class="user-info">
+          <div class="user-name" id="nav-user-name">Loading...</div>
+          <div class="user-role-badge" id="nav-user-role">Guest</div>
+        </div>
+        <button class="btn-logout-icon" onclick="handleLogout()" title="Log Out">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-menu">
+        <!-- ADMIN NAVIGATION GROUP -->
+        <div id="admin-nav-group" class="nav-role-group hidden">
+          <button class="menu-item active" data-target="dashboard-section">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="10" rx="1"/><rect width="7" height="5" x="3" y="14" rx="1"/></svg>
+            Dashboard
+          </button>
+
+          <div class="menu-group-label">Masters Setup</div>
+          <button class="menu-item" data-target="item-master-section">Item</button>
+          <button class="menu-item" data-target="group-master-section">Group</button>
+          <button class="menu-item" data-target="ledger-master-section">Ledger</button>
+          <button class="menu-item" data-target="unit-master-section">Unit</button>
+          <button class="menu-item" data-target="subledger-master-section">Sub-ledger</button>
+          <button class="menu-item" data-target="under-master-section">Under</button>
+          <button class="menu-item" data-target="paymode-master-section">Paymode</button>
+          <button class="menu-item" data-target="user-master-section">User</button>
+          <button class="menu-item" data-target="requests-master-section">Request</button>
+
+          <div class="menu-group-label">Transactions</div>
+          <button class="menu-item" data-target="po-transaction-section">Purchase Order</button>
+          <button class="menu-item" data-target="purchase-transaction-section">Purchase</button>
+          <button class="menu-item" data-target="issue-transaction-section">Issue Ledger</button>
+          <button class="menu-item" data-target="stock-transaction-section">Stock Balance</button>
+        </div>
+
+        <!-- TEACHER NAVIGATION GROUP -->
+        <div id="teacher-nav-group" class="nav-role-group hidden">
+          <button class="menu-item active" data-target="teacher-portal-section">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            Request Portal
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>V2.0.0 &bull; Secure Sessions</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="app-header">
+        <div class="header-title-container">
+          <h1 id="page-title">Dashboard Overview</h1>
+          <p id="page-subtitle" class="header-date">School Inventory control console</p>
+        </div>
+      </header>
+
+      <!-- Toast system -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- App Viewport -->
+      <div class="view-viewport">
+        
+        <!-- ========================================== -->
+        <!-- VIEW: ADMIN DASHBOARD                      -->
+        <!-- ========================================== -->
+        <section id="dashboard-section" class="view-section active">
+          <!-- Summary Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-title">Catalog Items</span>
+                <span class="stat-icon icon-blue">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.73z"/></svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-total-items">-</div>
+              <div class="stat-desc">Setup items master list</div>
+            </div>
+
+            <div class="stat-card" id="stat-low-stock-wrapper">
+              <div class="stat-header">
+                <span class="stat-title">Low Stock Alerts</span>
+                <span class="stat-icon icon-red">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-low-stock">-</div>
+              <div class="stat-desc">Items below threshold</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-title">Total Purchase Cost</span>
+                <span class="stat-icon icon-green">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-total-cost">-</div>
+              <div class="stat-desc">Invested purchase capital</div>
+            </div>
+
+            <div class="stat-card" id="stat-requests-wrapper">
+              <div class="stat-header">
+                <span class="stat-title">Pending Requests</span>
+                <span class="stat-icon icon-purple">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                </span>
+              </div>
+              <div class="stat-value" id="stat-pending-requests">-</div>
+              <div class="stat-desc">Teacher requests awaiting issue</div>
+            </div>
+          </div>
+
+          <!-- Pending Requests Approval Table -->
+          <div class="table-card" style="margin-bottom: 28px;">
+            <div class="table-card-header">
+              <h3 class="card-title">Pending Teacher Requests</h3>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date Requested</th>
+                    <th>Required Date</th>
+                    <th>Teacher Name</th>
+                    <th>Class</th>
+                    <th>Item Requested</th>
+                    <th class="text-right">Qty</th>
+                    <th class="text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-requests-body">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ITEM MASTER                          -->
+        <!-- ========================================== -->
+        <section id="item-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="item-search" placeholder="Filter items...">
+            </div>
+            <button class="btn btn-primary" onclick="openModal('item-modal')">Add Item</button>
+          </div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item ID</th>
+                    <th>Item Name</th>
+                    <th>Group</th>
+                    <th>Unit</th>
+                    <th class="text-right">Purchased</th>
+                    <th class="text-right">Issued</th>
+                    <th class="text-right">In Stock</th>
+                    <th class="text-center">Low Limit</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="item-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: GROUP MASTER                         -->
+        <!-- ========================================== -->
+        <section id="group-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openMasterModal('groups', 'Group')">Add Group</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Group Name</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="groups-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: LEDGER MASTER                        -->
+        <!-- ========================================== -->
+        <section id="ledger-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openMasterModal('ledgers', 'Ledger')">Add Ledger</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Ledger Name</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="ledgers-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: UNIT MASTER                          -->
+        <!-- ========================================== -->
+        <section id="unit-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openMasterModal('units', 'Unit')">Add Unit</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Unit Name</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="units-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: SUB-LEDGER MASTER                    -->
+        <!-- ========================================== -->
+        <section id="subledger-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openMasterModal('sub_ledgers', 'Sub-ledger')">Add Sub-ledger</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Sub-ledger Name</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="sub_ledgers-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: UNDER MASTER                         -->
+        <!-- ========================================== -->
+        <section id="under-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openMasterModal('unders', 'Under')">Add Under</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Under Name</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="unders-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: PAYMODE MASTER                       -->
+        <!-- ========================================== -->
+        <section id="paymode-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openMasterModal('paymodes', 'Paymode')">Add Paymode</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>ID</th><th>Paymode Name</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="paymodes-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: USER MASTER                          -->
+        <!-- ========================================== -->
+        <section id="user-master-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <div style="display: flex; gap: 8px;">
+              <input type="file" id="user-import-excel" accept=".xlsx, .xls, .csv" style="display: none;" onchange="handleExcelImport(event)">
+              <button class="btn btn-secondary" onclick="document.getElementById('user-import-excel').click()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; vertical-align: middle;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Import Excel
+              </button>
+              <button class="btn btn-primary" onclick="openModal('user-modal')">Add User</button>
+            </div>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Unique Code</th><th>Created At</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="users-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: PURCHASE ORDERS                      -->
+        <!-- ========================================== -->
+        <section id="po-transaction-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openModal('po-modal')">Add Purchase Order</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead><tr><th>PO Number</th><th>Date</th><th>Notes</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="po-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: PURCHASE (PROCUREMENT)               -->
+        <!-- ========================================== -->
+        <section id="purchase-transaction-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openModal('purchase-modal')">Add Purchase Ledger</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>PO Number</th>
+                  <th>Item ID</th>
+                  <th>Item Name</th>
+                  <th class="text-right">Qty</th>
+                  <th class="text-right">Unit Price</th>
+                  <th class="text-right">Total Cost</th>
+                  <th>Paymode</th>
+                  <th>Ledger</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="purchase-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: ISSUE TRANSACTION                    -->
+        <!-- ========================================== -->
+        <section id="issue-transaction-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box"></div>
+            <button class="btn btn-primary" onclick="openModal('distribution-modal')">Log Issue</button>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Item ID</th>
+                  <th>Item Name</th>
+                  <th>Recipient / Teacher</th>
+                  <th class="text-right">Qty Issued</th>
+                  <th>Notes</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="issue-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: STOCK BALANCE                        -->
+        <!-- ========================================== -->
+        <section id="stock-transaction-section" class="view-section">
+          <div class="action-bar">
+            <div class="search-box">
+              <input type="text" id="stock-search" placeholder="Filter stock balances..." onkeyup="filterStockTable(this.value)">
+            </div>
+          </div>
+          <div class="table-card"><div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item ID</th>
+                  <th>Item Name</th>
+                  <th>Group</th>
+                  <th>Unit</th>
+                  <th class="text-right">Stock Level</th>
+                  <th class="text-center">Limit</th>
+                  <th class="text-center">Alert Status</th>
+                </tr>
+              </thead>
+              <tbody id="stock-table-body"></tbody>
+            </table>
+          </div></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: REQUEST PORTAL (ADMIN OVERVIEW)      -->
+        <!-- ========================================== -->
+        <section id="requests-master-section" class="view-section">
+          <!-- Card 1: Aggregated Requests Summary -->
+          <div class="table-card" style="margin-bottom: 28px;">
+            <div class="table-card-header">
+              <h3 class="card-title">Aggregated Requests Summary</h3>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item ID</th>
+                    <th>Item Name</th>
+                    <th class="text-right">Total Requested</th>
+                    <th class="text-right">Available Stock</th>
+                    <th class="text-right">Net Shortfall</th>
+                  </tr>
+                </thead>
+                <tbody id="requests-summary-table-body">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Card 2: Detailed Teacher Requests -->
+          <div class="table-card">
+            <div class="table-card-header">
+              <h3 class="card-title">Pending Teacher Requests</h3>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Request Date</th>
+                    <th>Required Date</th>
+                    <th>Teacher Name</th>
+                    <th>Class</th>
+                    <th>Item Name</th>
+                    <th class="text-right">Qty</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="requests-master-table-body">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW: TEACHER PORTAL                       -->
+        <!-- ========================================== -->
+        <section id="teacher-portal-section" class="view-section">
+          <div class="teacher-portal-grid">
+            <!-- Request Input Form -->
+            <div class="grid-card">
+              <h3 class="card-title">Request Classroom Items</h3>
+              <form id="teacher-request-form" onsubmit="handleRequestSubmit(event)">
+                <div id="request-validation-error" class="modal-alert-error hidden"></div>
+                
+                <div class="form-group">
+                  <label for="request-item">Select Item Needed *</label>
+                  <select id="request-item" required onchange="updateRequestStockHint()">
+                    <option value="" disabled selected>Select an item...</option>
+                  </select>
+                  <span id="request-stock-hint" class="available-stock-hint"></span>
+                </div>
+                <div class="form-group">
+                  <label for="request-qty">Quantity Needed *</label>
+                  <input type="number" id="request-qty" min="1" required placeholder="Enter quantity">
+                </div>
+                <div class="form-group">
+                  <label for="request-class">Class *</label>
+                  <input type="text" id="request-class" required placeholder="e.g. Class 10-A, Class 8-B">
+                </div>
+                <div class="form-group">
+                  <label for="request-date">Required Date *</label>
+                  <input type="date" id="request-date" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Submit Request</button>
+              </form>
+            </div>
+
+            <!-- List of My Requests -->
+            <div class="grid-card">
+              <h3 class="card-title">My Submitted Requests</h3>
+              <div class="teacher-requests-list-container">
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Req Date</th>
+                        <th>Required Date</th>
+                        <th>Class</th>
+                        <th>Item Needed</th>
+                        <th class="text-right">Qty</th>
+                        <th class="text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teacher-requests-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL WINDOWS FOR INPUT                    -->
+  <!-- ========================================== -->
+
+  <!-- MODAL: ADD ITEM -->
+  <div id="item-modal" class="modal-overlay">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h2 id="item-modal-title">Add Inventory Item</h2>
+        <button class="close-btn" onclick="closeModal('item-modal')">&times;</button>
+      </div>
+      <form id="item-form" onsubmit="handleItemSubmit(event)">
+        <input type="hidden" id="item-id-hidden">
+        <div class="form-group">
+          <label for="item-name">Item Name *</label>
+          <input type="text" id="item-name" required placeholder="e.g. Acer Aspire 5">
+        </div>
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="item-group">Item Group</label>
+            <select id="item-group">
+              <option value="">None</option>
+            </select>
+          </div>
+          <div class="form-group col-6">
+            <label for="item-unit">Unit</label>
+            <select id="item-unit">
+              <option value="">None</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="item-desc">Description</label>
+          <textarea id="item-desc" rows="2" placeholder="Item specs..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="item-threshold">Low Stock Threshold</label>
+          <input type="number" id="item-threshold" value="3" min="0" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('item-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERIC MASTERS -->
+  <div id="generic-master-modal" class="modal-overlay">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h2 id="generic-modal-title">Add Master Entry</h2>
+        <button class="close-btn" onclick="closeModal('generic-master-modal')">&times;</button>
+      </div>
+      <form id="generic-master-form" onsubmit="handleGenericMasterSubmit(event)">
+        <input type="hidden" id="generic-table-name">
+        <input type="hidden" id="generic-id-hidden">
+        <div class="form-group">
+          <label for="generic-entry-name" id="generic-label-name">Name *</label>
+          <input type="text" id="generic-entry-name" required placeholder="Enter name">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('generic-master-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD USER -->
+  <div id="user-modal" class="modal-overlay">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h2 id="user-modal-title">Add User Account</h2>
+        <button class="close-btn" onclick="closeModal('user-modal')">&times;</button>
+      </div>
+      <form id="user-form" onsubmit="handleUserSubmit(event)">
+        <input type="hidden" id="user-id-hidden">
+        <div class="form-group">
+          <label for="user-name">Full Name *</label>
+          <input type="text" id="user-name" required placeholder="Jane Doe">
+        </div>
+        <div class="form-group">
+          <label for="user-email">Email Address *</label>
+          <input type="email" id="user-email" required placeholder="jane@school.com">
+        </div>
+        <div class="form-group">
+          <label for="user-password">Password (Defaults to teacher123)</label>
+          <input type="password" id="user-password" placeholder="Enter password or leave blank for default">
+        </div>
+        <div class="form-group">
+          <label for="user-role">Role *</label>
+          <select id="user-role" required>
+            <option value="teacher">Teacher</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('user-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD PURCHASE ORDER -->
+  <div id="po-modal" class="modal-overlay">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h2 id="po-modal-title">Add Purchase Order</h2>
+        <button class="close-btn" onclick="closeModal('po-modal')">&times;</button>
+      </div>
+      <form id="po-form" onsubmit="handlePOSubmit(event)">
+        <input type="hidden" id="po-id-hidden">
+        <div class="form-group">
+          <label for="po-number">PO Number *</label>
+          <input type="text" id="po-number" required placeholder="e.g. PO-2026-002">
+        </div>
+        <div class="form-group">
+          <label for="po-date">PO Date *</label>
+          <input type="date" id="po-date" required>
+        </div>
+        <div class="form-group">
+          <label for="po-notes">Notes</label>
+          <textarea id="po-notes" rows="2" placeholder="Purchase notes..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('po-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD PURCHASE -->
+  <div id="purchase-modal" class="modal-overlay">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h2 id="purchase-modal-title">Add Purchase Transaction</h2>
+        <button class="close-btn" onclick="closeModal('purchase-modal')">&times;</button>
+      </div>
+      <form id="purchase-form" onsubmit="handlePurchaseSubmit(event)">
+        <input type="hidden" id="purchase-id-hidden">
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="purchase-po">Purchase Order</label>
+            <select id="purchase-po">
+              <option value="">Direct Purchase (No PO)</option>
+            </select>
+          </div>
+          <div class="form-group col-6">
+            <label for="purchase-item">Select Item *</label>
+            <select id="purchase-item" required>
+              <option value="" disabled selected>Select item...</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="purchase-qty">Quantity *</label>
+            <input type="number" id="purchase-qty" min="1" required>
+          </div>
+          <div class="form-group col-6">
+            <label for="purchase-price">Unit Price (₹) *</label>
+            <input type="number" id="purchase-price" step="0.01" min="0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="purchase-date">Purchase Date *</label>
+          <input type="date" id="purchase-date" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="purchase-paymode">Paymode</label>
+            <select id="purchase-paymode">
+              <option value="">None</option>
+            </select>
+          </div>
+          <div class="form-group col-6">
+            <label for="purchase-ledger">Ledger Account</label>
+            <select id="purchase-ledger">
+              <option value="">None</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('purchase-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Purchase</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD MANUAL ISSUE -->
+  <div id="distribution-modal" class="modal-overlay">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h2 id="distribution-modal-title">Log Stock Issue</h2>
+        <button class="close-btn" onclick="closeModal('distribution-modal')">&times;</button>
+      </div>
+      <form id="distribution-form" onsubmit="handleDistributionSubmit(event)">
+        <input type="hidden" id="distribution-id-hidden">
+        <div id="modal-validation-error" class="modal-alert-error hidden"></div>
+        <div class="form-group">
+          <label for="distribution-item">Select Item *</label>
+          <select id="distribution-item" required onchange="updateAvailableStockHint()">
+            <option value="" disabled selected>Select item...</option>
+          </select>
+          <span id="available-stock-hint" class="available-stock-hint"></span>
+        </div>
+        <div class="form-group">
+          <label for="distribution-recipient">Recipient Name *</label>
+          <input type="text" id="distribution-recipient" required placeholder="Recipient name">
+        </div>
+        <div class="form-group">
+          <label for="distribution-qty">Quantity *</label>
+          <input type="number" id="distribution-qty" min="1" required>
+        </div>
+        <div class="form-group">
+          <label for="distribution-date">Date Issued *</label>
+          <input type="date" id="distribution-date" required>
+        </div>
+        <div class="form-group">
+          <label for="distribution-notes">Notes</label>
+          <textarea id="distribution-notes" rows="2" placeholder="Issue remarks..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('distribution-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Issue Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT TEACHER REQUEST -->
+  <div id="request-modal" class="modal-overlay">
+    <div class="modal-content glassmorphism">
+      <div class="modal-header">
+        <h2 id="request-modal-title">Edit Request</h2>
+        <button class="close-btn" onclick="closeModal('request-modal')">&times;</button>
+      </div>
+      <form id="request-modal-form" onsubmit="handleRequestModalSubmit(event)">
+        <input type="hidden" id="request-id-hidden">
+        <div class="form-group">
+          <label for="request-modal-item">Select Item Needed *</label>
+          <select id="request-modal-item" required></select>
+        </div>
+        <div class="form-group">
+          <label for="request-modal-qty">Quantity Needed *</label>
+          <input type="number" id="request-modal-qty" min="1" required placeholder="Enter quantity">
+        </div>
+        <div class="form-group">
+          <label for="request-modal-date">Required Date *</label>
+          <input type="date" id="request-modal-date" required>
+        </div>
+        <div class="form-group">
+          <label for="request-modal-class">Class *</label>
+          <input type="text" id="request-modal-class" required placeholder="e.g. Class 10-A">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('request-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
